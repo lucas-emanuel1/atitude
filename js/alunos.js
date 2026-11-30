@@ -25,7 +25,7 @@ function normalizar(texto) {
 }
 
 function mostrarToast(mensagem, tipo = 'ok') {
-  const cores = { ok: '#2e7d32', erro: '#d93025', info: '#524ca8' };
+  const cores = { ok: '#2ba731', erro: '#d93025', info: '#443cb9' };
   toast.textContent = mensagem;
   toast.style.background = cores[tipo];
   toast.classList.add('visivel');
@@ -115,7 +115,7 @@ function situacao(aluno) {
     return { chave: 'concluido', texto: 'Concluído', detalhe };
   }
 
-  if (porMarcar > 0) detalhe += ` · ${porMarcar} por marcar`;
+  if (porMarcar > 0) detalhe += ` · ${porMarcar} para marcar`;
   return { chave: 'andamento', texto: 'Em andamento', detalhe };
 }
 
