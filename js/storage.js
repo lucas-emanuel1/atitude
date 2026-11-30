@@ -36,6 +36,7 @@ function alunoDoBanco(r) {
     escolaridade: r.escolaridade,
     email: r.email,
     telefone: r.telefone,
+    plano: r.plano_aulas,
   };
 }
 
@@ -66,6 +67,7 @@ async function criarAluno(d) {
     escolaridade: d.escolaridade,
     email: d.email,
     telefone: d.telefone,
+    plano_aulas: Number(d.plano),
   });
   if (error) throw error;
 }
@@ -140,6 +142,7 @@ async function atualizarAluno(id, d) {
       escolaridade: d.escolaridade,
       email: d.email,
       telefone: d.telefone,
+      plano_aulas: Number(d.plano),
     })
     .eq('id', id);
   if (error) throw error;
@@ -158,4 +161,16 @@ async function contarAulasDoAluno(id) {
 async function removerAluno(id) {
   const { error } = await db.from('alunos').delete().eq('id', id);
   if (error) throw error;
+}
+
+// Progresso de cada aluno: { [alunoId]: { marcadas, realizadas } }
+async function buscarProgresso() {
+  const { data, error } = await db.from('alunos_progresso').select('*');
+  if (error) throw error;
+
+  const mapa = {};
+  data.forEach((r) => {
+    mapa[r.aluno_id] = { marcadas: r.marcadas, realizadas: r.realizadas };
+  });
+  return mapa;
 }

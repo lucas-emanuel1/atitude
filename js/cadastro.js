@@ -15,6 +15,7 @@ function aplicarMascara(id, funcao) {
 aplicarMascara('nascimento', mascaraData);
 aplicarMascara('cpf', mascaraCPF);
 aplicarMascara('telefone', mascaraTelefone);
+aplicarMascara('plano', somenteNumeros);
 
 /* VALIDAÇÕES */
 
@@ -54,6 +55,7 @@ form.addEventListener('submit', async (evento) => {
     escolaridade: form.escolaridade.value,
     email: form.email.value.trim(),
     telefone: form.telefone.value.trim(),
+    plano: form.plano.value.trim(),
   };
 
   let valido = true;
@@ -84,6 +86,12 @@ form.addEventListener('submit', async (evento) => {
   }
   if (!validarTelefone(dados.telefone)) {
     mostrarErro('telefone', 'Informe um telefone válido com DDD.');
+    valido = false;
+  }
+
+  const plano = Number(dados.plano);
+  if (!Number.isInteger(plano) || plano < 1 || plano > 50) {
+    mostrarErro('plano', 'Informe de 1 a 50 aulas.');
     valido = false;
   }
 

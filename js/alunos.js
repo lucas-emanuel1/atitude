@@ -16,6 +16,8 @@ const btnExcluir = document.getElementById('excluir');
 
 let todos = [];
 let alunoAtual = null;
+let progresso = {};
+let filtroAtual = 'andamento';
 
 /* AUXILIARES */
 function normalizar(texto) {
@@ -54,32 +56,97 @@ function aplicarMascara(id, funcao) {
 aplicarMascara('nascimento', mascaraData);
 aplicarMascara('cpf', mascaraCPF);
 aplicarMascara('telefone', mascaraTelefone);
+aplicarMascara('plano', somenteNumeros);
 
 /* CARREGAR E DESENHAR A LISTA */
+function comTimeout(promessa, nome, ms = 8000) {
+  return Promise.race([
+    promessa,
+    new Promise((_, rejeitar) =>
+      setTimeout(() => rejeitar(new Error(`${nome} demorou mais de ${ms / 1000}s`)), ms)
+    ),
+  ]);
+}
+
 async function carregar() {
   listaEl.innerHTML = '<p class="vazio">Carregando...</p>';
 
+  console.log('[alunos] buscando alunos...');
   try {
-    todos = await buscarAlunos();
+    todos = await comTimeout(buscarAlunos(), 'buscarAlunos');
+    console.log('[alunos] alunos ok:', todos.length);
   } catch (erro) {
-    console.error(erro);
+    console.error('[alunos] falhou nos alunos:', erro);
     listaEl.innerHTML = '<p class="vazio">Não foi possível carregar os alunos.</p>';
     mostrarToast('Erro ao carregar os alunos.', 'erro');
     return;
   }
 
-  desenhar();
+  console.log('[alunos] buscando progresso...');
+  try {
+    progresso = await comTimeout(buscarProgresso(), 'buscarProgresso');
+    console.log('[alunos] progresso ok');
+  } catch (erro) {
+    console.error('[alunos] falhou no progresso:', erro);
+    progresso = {};
+  }
+
+  try {
+    desenhar();
+    console.log('[alunos] lista desenhada');
+  } catch (erro) {
+    console.error('[alunos] falhou ao desenhar:', erro);
+    listaEl.innerHTML = '<p class="vazio">Erro ao exibir a lista.</p>';
+  }
 }
 
 function desenhar() {
+function situacao(aluno) {
+  const p = progresso[aluno.id] || { marcadas: 0, realizadas: 0 };
+
+  if (!aluno.plano) {
+    return { chave: 'sem-plano', texto: 'Plano não informado', detalhe: '' };
+  }
+
+  const porMarcar = Math.max(0, aluno.plano - p.marcadas);
+  let detalhe = `${p.realizadas} de ${aluno.plano} aulas realizadas`;
+
+  if (p.realizadas >= aluno.plano) {
+    return { chave: 'concluido', texto: 'Concluído', detalhe };
+  }
+
+  if (porMarcar > 0) detalhe += ` · ${porMarcar} por marcar`;
+  return { chave: 'andamento', texto: 'Em andamento', detalhe };
+}
+
+function atualizarAbas() {
+  const contagens = { todos: todos.length, andamento: 0, concluido: 0 };
+
+  todos.forEach((aluno) => {
+    const chave = situacao(aluno).chave;
+    if (contagens[chave] !== undefined) contagens[chave]++;
+  });
+
+  document.querySelectorAll('.aba').forEach((aba) => {
+    aba.textContent = `${aba.dataset.nome} (${contagens[aba.dataset.filtro]})`;
+  });
+}
+
   const termo = normalizar(busca.value);
   const digitos = somenteNumeros(busca.value);
 
-  const achados = todos.filter((aluno) =>
-    !termo ||
-    normalizar(aluno.nome).includes(termo) ||
-    (digitos && somenteNumeros(aluno.cpf).includes(digitos))
-  );
+  atualizarAbas();
+
+  const achados = todos.filter((aluno) => {
+    const bateBusca =
+      !termo ||
+      normalizar(aluno.nome).includes(termo) ||
+      (digitos && somenteNumeros(aluno.cpf).includes(digitos));
+
+    const bateFiltro = filtroAtual === 'todos' || situacao(aluno).chave === filtroAtual;
+
+    return bateBusca && bateFiltro;
+  });
 
   contagem.textContent = `${achados.length} ${achados.length === 1 ? 'aluno' : 'alunos'}`;
   listaEl.innerHTML = '';
@@ -90,21 +157,48 @@ function desenhar() {
   }
 
   achados.forEach((aluno) => {
+    const sit = situacao(aluno);
+
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'aluno-card';
 
+    const topo = document.createElement('div');
+    topo.className = 'aluno-card__topo';
+
     const nome = document.createElement('strong');
     nome.textContent = aluno.nome;
+
+    const selo = document.createElement('span');
+    selo.className = `selo ${sit.chave}`;
+    selo.textContent = sit.texto;
+
+    topo.append(nome, selo);
 
     const info = document.createElement('small');
     info.textContent = `CPF ${aluno.cpf} · ${aluno.telefone} · Cat. ${aluno.categoria}`;
 
-    card.append(nome, info);
+    card.append(topo, info);
+
+    if (sit.detalhe) {
+      const progressoEl = document.createElement('small');
+      progressoEl.textContent = sit.detalhe;
+      card.appendChild(progressoEl);
+    }
+
     card.addEventListener('click', () => abrirModal(aluno));
     listaEl.appendChild(card);
   });
 }
+
+document.querySelectorAll('.aba').forEach((aba) => {
+  aba.addEventListener('click', () => {
+    document.querySelectorAll('.aba').forEach((a) => a.classList.remove('ativa'));
+    aba.classList.add('ativa');
+    filtroAtual = aba.dataset.filtro;
+    desenhar();
+  });
+});
 
 busca.addEventListener('input', desenhar);
 
@@ -121,6 +215,7 @@ function abrirModal(aluno) {
   form.escolaridade.value = aluno.escolaridade;
   form.email.value = aluno.email;
   form.telefone.value = aluno.telefone;
+  form.plano.value = aluno.plano || '';
 
   modal.hidden = false;
   document.body.classList.add('sem-scroll');
@@ -155,6 +250,7 @@ form.addEventListener('submit', async (evento) => {
     escolaridade: form.escolaridade.value,
     email: form.email.value.trim(),
     telefone: form.telefone.value.trim(),
+    plano: form.plano.value.trim(),
   };
 
   let valido = true;
@@ -188,6 +284,12 @@ form.addEventListener('submit', async (evento) => {
     valido = false;
   }
 
+  const plano = Number(dados.plano);
+  if (!Number.isInteger(plano) || plano < 1 || plano > 50) {
+    mostrarErro('plano', 'Informe de 1 a 50 aulas.');
+    valido = false;
+  }
+
   if (!valido) {
     mostrarToast('Confira os campos destacados.', 'erro');
     return;
@@ -212,7 +314,7 @@ form.addEventListener('submit', async (evento) => {
     btnSalvar.textContent = 'Salvar alterações';
   }
 
-  Object.assign(alunoAtual, dados);
+  Object.assign(alunoAtual, { ...dados, plano: Number(dados.plano) });
   todos.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 
   fecharModal();

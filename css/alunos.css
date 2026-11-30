@@ -63,3 +63,38 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.abas .aba {
+  font-size: 0.78rem;
+}
+
+.aluno-card__topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.selo {
+  flex-shrink: 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.selo.concluido {
+  background: #e3f4e5;
+  color: #2e7d32;
+}
+
+.selo.andamento {
+  background: #e6e1f5;
+  color: #524ca8;
+}
+
+.selo.sem-plano {
+  background: #eee;
+  color: #777;
+}
