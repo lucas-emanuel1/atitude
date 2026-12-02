@@ -198,3 +198,41 @@ body {
 .btn-painel + .btn-painel {
   margin-top: 12px;
 }
+
+.notif {
+  margin-top: 24px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #f3f1fb;
+  text-align: center;
+}
+
+.notif__texto {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #444;
+}
+
+.notif__btn {
+  margin-top: 10px;
+  height: 42px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 6px;
+  background: #e8730c;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.notif__btn.secundario {
+  background: #e6e1f5;
+  color: #222;
+}
+
+.notif__btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Auto Escola Atitude - Gerenciamento de Alunos</title>
 
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#524ca8">
+  <link rel="apple-touch-icon" href="img/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Atitude">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -50,6 +57,11 @@
 
     </section>
 
+    <section class="notif" id="notif" hidden>
+      <p class="notif__texto" id="notifTexto"></p>
+      <button type="button" class="notif__btn" id="notifBtn"></button>
+    </section>
+
     <button type="button" class="btn-sair" id="sair">Sair</button>
 
     <a href="painel.html" class="btn-painel">Ver painel de aulas</a>
@@ -62,6 +74,7 @@
   <script src="js/supabase-config.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/home.js"></script>
+  <script src="js/notificacoes.js"></script>
 
 </body>
 </html>

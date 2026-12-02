@@ -10,7 +10,21 @@ async function exigirLogin() {
   return true;
 }
 
+async function removerAssinaturaDoAparelho() {
+  try {
+    if (!('serviceWorker' in navigator)) return;
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = reg && (await reg.pushManager.getSubscription());
+    if (!sub) return;
+    await db.from('push_assinaturas').delete().eq('endpoint', sub.endpoint);
+    await sub.unsubscribe();
+  } catch (erro) {
+    console.error(erro);
+  }
+}
+
 async function sair() {
+  await removerAssinaturaDoAparelho();   // ao sair, o aparelho para de receber avisos
   await db.auth.signOut();
   location.replace('login.html');
 }
@@ -99,7 +113,7 @@ async function criarAulas(lista) {
 async function atualizarAula(id, { data, hora, fim }) {
   const { error } = await db
     .from('aulas')
-    .update({ data, hora_inicio: hora, hora_fim: fim })
+    .update({ data, hora_inicio: hora, hora_fim: fim, avisada_em: null })
     .eq('id', id);
   if (error) throw error;
 }
