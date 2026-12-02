@@ -26,7 +26,7 @@ const btnSalvar = document.getElementById('salvar');
 const DURACAO_AULA = 50;
 const MAX_AULAS_DIA = 2;
 const ABERTURA = 6 * 60;
-const FECHAMENTO = 22 * 60;
+const FECHAMENTO = 24 * 60;
 const MAX_AULAS = 50;
 
 /* CONSTANTES */
