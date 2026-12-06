@@ -43,6 +43,7 @@ const ICONE_EDITAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 const estado = {
   aluno: null,
   quantidade: 10,
+  maximo: MAX_AULAS,
   dias: [],
   mes: null,
   data: null,
@@ -204,11 +205,36 @@ function pesquisar() {
 busca.addEventListener('input', pesquisar);
 
 /* MODAL: ABRIR E FECHAR */
-function abrirModal(aluno) {
+async function abrirModal(aluno) {
   const hoje = new Date();
+  let quantidade = 10;
+  let maximo = MAX_AULAS;
+
+   if (aluno.plano) {
+    let marcadas = 0;
+
+    try {
+      marcadas = (await buscarAulas({ alunoId: aluno.id })).length;
+    } catch (erro) {
+      console.error(erro);
+      mostrarToast('Erro ao verificar as aulas do aluno.', 'erro');
+      return;
+    }
+
+    const restantes = aluno.plano - marcadas;
+
+    if (restantes <= 0) {
+      mostrarToast(`Este aluno já tem as ${aluno.plano} aulas do plano marcadas.`, 'info');
+      return;
+    }
+
+    quantidade = restantes;
+    maximo = restantes;
+  }
 
   estado.aluno = aluno;
-  estado.quantidade = 10;
+  estado.quantidade = quantidade;
+  estado.maximo = maximo;
   estado.dias = [];
   estado.data = null;
   estado.mes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
@@ -292,7 +318,7 @@ btnMenos.addEventListener('click', () => {
 });
 
 btnMais.addEventListener('click', () => {
-  if (estado.quantidade < MAX_AULAS) {
+  if (estado.quantidade < estado.maximo) {
     estado.quantidade++;
     atualizarResumo();
   }
@@ -474,7 +500,7 @@ function atualizarResumo() {
   quantidadeEl.textContent = total;
 
   btnMenos.disabled = total <= Math.max(1, feitas);
-  btnMais.disabled = total >= MAX_AULAS;
+  btnMais.disabled = total >= estado.maximo;
 
   btnSalvar.disabled = feitas !== total;
   btnSalvar.textContent = feitas === total ? 'Salvar aulas' : `Salvar aulas (${feitas}/${total})`;
