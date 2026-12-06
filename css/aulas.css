@@ -715,3 +715,45 @@ body.sem-scroll {
     color: #666;
   } */
 }
+
+/* BOTÕES DE AÇÃO (IMPRIMIR E WHATSAPP) */
+.lista__acoes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.lista__acoes[hidden] {
+  display: none;
+}
+
+.lista__acoes .btn-imprimir {
+  margin: 0;
+}
+
+.btn-whats {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: #25d366;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-whats svg {
+  width: 20px;
+  height: 20px;
+}
+
+.btn-whats:active {
+  background: #1fb457;
+}

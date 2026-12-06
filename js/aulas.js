@@ -707,7 +707,7 @@ async function renderEdicao() {
 
   editarContador.textContent = textoAulas(aulas.length);
   estadoEdicao.aulas = aulas;
-  document.getElementById('imprimirEdicao').hidden = aulas.length === 0;
+  document.getElementById('acoesEdicao').hidden = aulas.length === 0;
   editarVazio.hidden = aulas.length > 0;
   editarLista.innerHTML = '';
 
@@ -880,3 +880,57 @@ async function excluirAula(aula) {
   await renderEdicao();
   mostrarToast('Aula excluída.');
 }
+
+/* WHATSAPP */
+function telefoneWhatsApp(telefone) {
+  const numeros = telefone.replace(/\D/g, '');
+  if (numeros.length !== 10 && numeros.length !== 11) return null;
+  return '55' + numeros;
+}
+
+function montarMensagem(aluno, blocos) {
+  const primeiroNome = aluno.nome.split(' ')[0];
+  const total = blocos.reduce((soma, bloco) => soma + bloco.qtd, 0);
+
+  const linhas = blocos.map((bloco) => {
+    const semana = DIAS_SEMANA[lerISO(bloco.data).getDay()];
+    return `• ${dataBR(bloco.data)} (${semana}) – ${bloco.hora} às ${bloco.fim}`;
+  });
+
+  return [
+    `Olá, ${primeiroNome}! Aqui é da *Auto Escola Atitude*.`,
+    '',
+    'Seguem as suas próximas aulas:',
+    '',
+    ...linhas,
+    '',
+    `Total: ${textoAulas(total)}`,
+    '',
+    '*Avisos importantes:*',
+    '• Caso houver imprevisto, comunicar à Autoescola com 48 horas de antecedência.',
+    '• Chegar com no mínimo 10 minutos de antecedência, tolerância de no máximo 10 minutos após o horário marcado, sendo sujeito a taxa de R$ 120,00 e remarcação da aula após efetuar o pagamento da taxa.',
+    '• Vir com sapato/sandália fechado e capacete.',
+  ].join('\n');
+}
+
+function abrirWhatsApp(aluno, blocos) {
+  const fone = telefoneWhatsApp(aluno.telefone);
+
+  if (!fone) {
+    mostrarToast('O telefone deste aluno parece inválido.', 'erro');
+    return;
+  }
+
+  if (blocos.length === 0) {
+    mostrarToast('Não há aulas futuras para enviar.', 'erro');
+    return;
+  }
+
+  const url = `https://wa.me/${fone}?text=${encodeURIComponent(montarMensagem(aluno, blocos))}`;
+  window.open(url, '_blank');
+}
+
+document.getElementById('whatsEdicao').addEventListener('click', () => {
+  const futuras = (estadoEdicao.aulas || []).filter((aula) => !aulaJaPassou(aula));
+  abrirWhatsApp(estadoEdicao.aluno, agruparAulas(futuras));
+});
