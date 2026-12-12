@@ -114,7 +114,7 @@ body.sem-scroll {
   flex-shrink: 0;
 }
 
-/* MODAL  */
+/* MODAL */
 .modal {
   position: fixed;
   inset: 0;
@@ -176,7 +176,7 @@ body.sem-scroll {
   color: #2e7d32;
 }
 
-/* Contador de quantidade */
+/* contador de quantidade */
 .stepper {
   display: flex;
   align-items: center;
@@ -204,7 +204,7 @@ body.sem-scroll {
   text-align: center;
 }
 
-/* Campo "Data" */
+/* campo "Data" */
 .data-campo {
   padding: 8px 14px;
   background: #ececec;
@@ -295,6 +295,7 @@ body.sem-scroll {
   color: #fff;
 }
 
+/* bolinha nos dias que já têm aula escolhida */
 .dia.marcado::after {
   content: "";
   position: absolute;
@@ -343,6 +344,62 @@ body.sem-scroll {
 
 #hora {
   background: #f99806;
+  color: #fff;
+}
+
+/* DICA DO HORÁRIO */
+.dica {
+  margin: -6px 0 16px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: #666;
+  line-height: 1.5;
+}
+
+.dica.erro-horario {
+  color: #d93025;
+}
+
+/* ESCOLHA DO VEÍCULO */
+.veiculo {
+  margin: 0 0 16px;
+  text-align: center;
+}
+
+.veiculo[hidden] {
+  display: none;
+}
+
+.veiculo small {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+  color: #666;
+}
+
+.veiculo__opcoes {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.veiculo__btn {
+  flex: 1;
+  max-width: 160px;
+  height: 42px;
+  border: 1px solid var(--laranja);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--laranja);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.veiculo__btn.ativo {
+  border-color: #e8730c;
+  background: #e8730c;
   color: #fff;
 }
 
@@ -424,19 +481,6 @@ body.sem-scroll {
   transform: scale(0.94);
 }
 
-/* DICA DO HORÁRIO */
-.dica {
-  margin: -6px 0 16px;
-  text-align: center;
-  font-size: 0.78rem;
-  color: #666;
-  line-height: 1.5;
-}
-
-.dica.erro-horario {
-  color: #d93025;
-}
-
 /* EDITAR AULAS */
 .edit-lista {
   list-style: none;
@@ -497,7 +541,7 @@ body.sem-scroll {
   background: #f1f1f1;
 }
 
-/* Formulário que abre dentro da linha */
+/* formulário que abre dentro da linha */
 .edit-form {
   display: flex;
   flex-direction: column;
@@ -568,8 +612,51 @@ body.sem-scroll {
   color: #222;
 }
 
+/* BOTÕES DE AÇÃO (IMPRIMIR E WHATSAPP) */
+.lista__acoes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.lista__acoes[hidden] {
+  display: none;
+}
+
+.lista__acoes .btn-imprimir {
+  margin: 0;
+}
+
+.btn-whats {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: #25d366;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-whats svg {
+  width: 20px;
+  height: 20px;
+}
+
+.btn-whats:active {
+  background: #1fb457;
+}
+
 /* FOLHA DE IMPRESSÃO */
 .folha {
+  padding: 2rem;
   display: none;
 }
 
@@ -581,11 +668,14 @@ body.sem-scroll {
 
   body {
     background: #fff;
-    margin-inline: 1rem;
   }
 
   body > *:not(#folha) {
     display: none !important;
+  }
+
+  body.sem-scroll {
+    overflow: visible !important;
   }
 
   .folha {
@@ -686,7 +776,7 @@ body.sem-scroll {
     page-break-inside: avoid;
   }
 
-    .folha__rodape ul {
+  .folha__rodape ul {
     margin-left: 18px;
     font-size: 9.5pt;
     line-height: 1.6;
@@ -696,64 +786,4 @@ body.sem-scroll {
   .folha__rodape li {
     margin-bottom: 8px;
   }
-
-  body.sem-scroll {
-    overflow: visible !important;
-  }
-
-  /* .folha__assinatura {
-    width: 60mm;
-    padding-top: 6px;
-    border-top: 1px solid #333;
-    font-size: 9pt;
-    text-align: center;
-  } */
-
-  /* .folha__rodape p {
-    margin-top: 14px;
-    font-size: 8.5pt;
-    color: #666;
-  } */
-}
-
-/* BOTÕES DE AÇÃO (IMPRIMIR E WHATSAPP) */
-.lista__acoes {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin-top: 18px;
-}
-
-.lista__acoes[hidden] {
-  display: none;
-}
-
-.lista__acoes .btn-imprimir {
-  margin: 0;
-}
-
-.btn-whats {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 42px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 999px;
-  background: #25d366;
-  color: #fff;
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.btn-whats svg {
-  width: 20px;
-  height: 20px;
-}
-
-.btn-whats:active {
-  background: #1fb457;
 }

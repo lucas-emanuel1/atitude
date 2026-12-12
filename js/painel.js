@@ -90,7 +90,7 @@ function intervalo() {
     return { inicio: estado.data, fim: estado.data };
   }
   const d = lerISO(estado.data);
-  const deslocamento = (d.getDay() + 6) % 7;      // semana começa na segunda
+  const deslocamento = (d.getDay() + 6) % 7;
   const inicio = paraISO(new Date(d.getFullYear(), d.getMonth(), d.getDate() - deslocamento));
   return { inicio, fim: somarDias(inicio, 6) };
 }
@@ -118,13 +118,16 @@ async function carregar() {
 }
 
 /* CÁLCULOS */
-/* Junta aulas seguidas do mesmo aluno: 15:30-16:20 + 16:20-17:10 -> 15:30 → 17:10 */
+/* Junta aulas seguidas do mesmo aluno e veículo: 15:30-16:20 + 16:20-17:10 -> 15:30 → 17:10 */
 function montarBlocos(aulas) {
   const blocos = [];
 
   aulas.forEach((aula) => {
     const anterior = blocos.find((b) =>
-      b.alunoId === aula.alunoId && b.data === aula.data && b.fim === aula.hora
+      b.alunoId === aula.alunoId &&
+      b.data === aula.data &&
+      b.fim === aula.hora &&
+      b.veiculo === aula.veiculo
     );
 
     if (anterior) {
@@ -138,6 +141,7 @@ function montarBlocos(aulas) {
         hora: aula.hora,
         fim: aula.fim,
         qtd: 1,
+        veiculo: aula.veiculo,
       });
     }
   });
@@ -168,22 +172,22 @@ function desenhar() {
 
   const aulas = estado.aulas.filter((a) => !termo || normalizar(a.alunoNome).includes(termo));
 
-  // Título do período
+  // título do período
   periodoTexto.textContent = estado.modo === 'dia'
     ? `${maiuscula(NOMES_DIA[lerISO(inicio).getDay()])}, ${dataBR(inicio)}`
     : `${dataBR(inicio).slice(0, 5)} a ${dataBR(fim)}`;
   dataEscolhida.value = estado.data;
 
-  // Números do topo
+  // números do topo
   totalAulasEl.textContent = aulas.length;
   totalAlunosEl.textContent = new Set(aulas.map((a) => a.alunoId)).size;
   picoEl.textContent = picoSimultaneo(aulas);
 
-  // Lista de dias do período
+  // lista de dias do período
   const dias = [];
   for (let iso = inicio; iso <= fim; iso = somarDias(iso, 1)) dias.push(iso);
 
-  // Gráfico (só na semana)
+  // gráfico (só na semana)
   graficoEl.hidden = estado.modo !== 'semana';
   if (estado.modo === 'semana') {
     const contagens = dias.map((iso) => aulas.filter((a) => a.data === iso).length);
@@ -203,7 +207,7 @@ function desenhar() {
     });
   }
 
-  // Blocos de cada dia
+  // blocos de cada dia
   listaEl.innerHTML = '';
 
   dias.forEach((iso) => {
@@ -228,7 +232,7 @@ function desenhar() {
         li.append(
           el('span', 'hora', `${b.hora} → ${b.fim}`),
           el('span', 'nome', b.nome),
-          el('span', 'qtd', textoAulas(b.qtd))
+          el('span', 'qtd', b.veiculo ? `${textoAulas(b.qtd)} · ${b.veiculo}` : textoAulas(b.qtd))
         );
         ul.appendChild(li);
       });
