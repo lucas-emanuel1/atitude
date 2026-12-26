@@ -1,4 +1,4 @@
-/* ELEMENTOS */
+/* ========== ELEMENTOS ========== */
 const busca = document.getElementById('busca');
 const resultado = document.getElementById('resultado');
 const toast = document.getElementById('toast');
@@ -24,14 +24,14 @@ const listaBox = document.getElementById('listaBox');
 const listaEl = document.getElementById('lista');
 const btnSalvar = document.getElementById('salvar');
 
-/* REGRAS DA AUTOESCOLA */
-const DURACAO_AULA = 50; // minutos por aula
-const MAX_AULAS_DIA = 2; // máximo de aulas seguidas em um dia
-const ABERTURA = 6 * 60; // 06:00
-const FECHAMENTO = 24 * 60; // a última aula
+/* ========== REGRAS DA AUTOESCOLA (ajuste aqui) ========== */
+const DURACAO_AULA = 50;                 // minutos por aula
+const MAX_AULAS_DIA = 2;                 // máximo de aulas seguidas em um dia
+const ABERTURA = 6 * 60;                 // 06:00
+const FECHAMENTO = 24 * 60;              // a última aula precisa terminar até aqui (troque pelo horário real)
 const MAX_AULAS = 50;
 
-/* CONSTANTES */
+/* ========== CONSTANTES ========== */
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
   'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
@@ -41,14 +41,17 @@ const DIAS_SEMANA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira',
 const ICONE_MARCAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/></svg>`;
 const ICONE_EDITAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`;
 
-/* VEÍCULOS POR CATEGORIA */
+/* ========== VEÍCULOS POR CATEGORIA ========== */
 const VEICULOS = {
   A: ['Moto'],
   B: ['Carro'],
-  'A/B': ['Moto', 'Carro']
+  'A/B': ['Moto', 'Carro'],
+  C: ['Caminhão'],
+  D: ['Ônibus'],
+  E: ['Carreta'],
 };
 
-const LETRA_VEICULO = { Moto: 'A', Carro: 'B' };
+const LETRA_VEICULO = { Moto: 'A', Carro: 'B', 'Caminhão': 'C', 'Ônibus': 'D', Carreta: 'E' };
 
 function veiculosDoAluno(aluno) {
   return VEICULOS[aluno.categoria] || [];
@@ -59,7 +62,7 @@ function rotuloVeiculo(veiculo) {
   return veiculo ? `${veiculo} (${LETRA_VEICULO[veiculo]})` : '';
 }
 
-/* ESTADO DO MODAL */
+/* ========== ESTADO DO MODAL ========== */
 const estado = {
   aluno: null,
   quantidade: 10,    // total de aulas do plano
@@ -70,7 +73,7 @@ const estado = {
   data: null,
 };
 
-/* FUNÇÕES AUXILIARES */
+/* ========== FUNÇÕES AUXILIARES ========== */
 function pad(n) {
   return String(n).padStart(2, '0');
 }
@@ -155,7 +158,7 @@ function haSobreposicao(inicioA, fimA, inicioB, fimB) {
   return inicioA < fimB && inicioB < fimA;
 }
 
-/* LOGIN E CARGA DE ALUNOS */
+/* ========== LOGIN E CARGA DE ALUNOS ========== */
 let todosAlunos = [];
 
 async function carregarAlunos() {
@@ -171,7 +174,7 @@ exigirLogin().then((logado) => {
   if (logado) carregarAlunos();
 });
 
-/* PESQUISA DE ALUNOS */
+/* ========== PESQUISA DE ALUNOS ========== */
 function pesquisar() {
   const termo = normalizar(busca.value);
 
@@ -226,7 +229,7 @@ function pesquisar() {
 
 busca.addEventListener('input', pesquisar);
 
-/* MODAL: ABRIR E FECHAR */
+/* ========== MODAL: ABRIR E FECHAR ========== */
 async function abrirModal(aluno) {
   const hoje = new Date();
 
@@ -300,7 +303,7 @@ document.addEventListener('keydown', (evento) => {
   if (evento.key === 'Escape' && !modal.hidden) fecharModal();
 });
 
-/* HORÁRIOS (selects) */
+/* ========== HORÁRIOS (selects) ========== */
 for (let h = ABERTURA / 60; h < FECHAMENTO / 60; h++) {
   selHora.add(new Option(pad(h), pad(h)));
 }
@@ -339,7 +342,7 @@ function atualizarDica() {
 selHora.addEventListener('change', atualizarDica);
 selMinuto.addEventListener('change', atualizarDica);
 
-/* QUANTIDADE DE AULAS (de 1 em 1) */
+/* ========== QUANTIDADE DE AULAS (de 1 em 1) ========== */
 btnMenos.addEventListener('click', () => {
   if (estado.quantidade > Math.max(1, aulasEscolhidas())) {
     estado.quantidade--;
@@ -354,7 +357,7 @@ btnMais.addEventListener('click', () => {
   }
 });
 
-/* CALENDÁRIO */
+/* ========== CALENDÁRIO ========== */
 function renderCalendario() {
   const ano = estado.mes.getFullYear();
   const mes = estado.mes.getMonth();
@@ -411,7 +414,7 @@ btnMesSeguinte.addEventListener('click', () => {
   renderCalendario();
 });
 
-/* ESCOLHA DO VEÍCULO (Moto | Carro) */
+/* ========== ESCOLHA DO VEÍCULO (Carro | Moto) ========== */
 function renderVeiculos() {
   const opcoes = veiculosDoAluno(estado.aluno);
 
@@ -432,8 +435,8 @@ function renderVeiculos() {
   });
 }
 
-/* CONFLITOS DE HORÁRIO (só do MESMO aluno) */
-async function verificarConflito(data, hora, qtd) {
+/* ========== CONFLITOS DE HORÁRIO (só do MESMO aluno) ========== */
+async function verificarConflito(data, hora, qtd, veiculo) {
   const novoInicio = paraMinutos(hora);
   const novoFim = novoInicio + qtd * DURACAO_AULA;
 
@@ -458,10 +461,48 @@ async function verificarConflito(data, hora, qtd) {
     return `Este aluno já tem aula às ${conflitoSalvo.hora} nesse dia.`;
   }
 
+  // 3) o veículo já está em uso por OUTRO aluno nesse horário
+  const usoVeiculo = await veiculoOcupado(data, novoInicio, novoFim, veiculo);
+  if (usoVeiculo) return usoVeiculo;
+
   return null;
 }
 
-/* ADICIONAR DIA DE AULA */
+// Quantos veículos de cada tipo a autoescola tem (padrão: 1).
+// Moto: 2 — podem ter duas aulas de moto ao mesmo tempo.
+const QTD_VEICULOS = { Moto: 2 };
+
+// Não pode passar da quantidade de veículos em uso ao mesmo tempo,
+// mesmo sendo alunos diferentes.
+// ignorarId = aula que está sendo reagendada (não conflita consigo mesma)
+async function veiculoOcupado(data, inicio, fim, veiculo, ignorarId) {
+  if (!veiculo) return null;
+
+  const limite = QTD_VEICULOS[veiculo] || 1;
+  const doDia = await buscarAulasPeriodo(data, data);
+
+  const outras = doDia
+    .filter((a) => a.id !== ignorarId && a.veiculo === veiculo)
+    .map((a) => ({ ...a, ini: paraMinutos(a.hora), fim: paraMinutos(a.hora) + DURACAO_AULA }))
+    .filter((a) => haSobreposicao(inicio, fim, a.ini, a.fim));
+
+  // o pico de uso acontece no início da nova aula ou no início de alguma outra
+  const pontos = [inicio, ...outras.map((a) => a.ini).filter((p) => p > inicio && p < fim)];
+
+  for (const ponto of pontos) {
+    const emUso = outras.filter((a) => a.ini <= ponto && ponto < a.fim);
+    if (emUso.length >= limite) {
+      const nomes = emUso.map((a) => a.alunoNome).join(' e ');
+      return limite === 1
+        ? `${veiculo} já está ocupado às ${emUso[0].hora} (aluno: ${nomes}). Escolha outro horário.`
+        : `Os ${limite} veículos de ${veiculo} já estão ocupados nesse horário (${nomes}). Escolha outro horário.`;
+    }
+  }
+
+  return null;
+}
+
+/* ========== ADICIONAR DIA DE AULA ========== */
 btnAdicionar.addEventListener('click', async () => {
   if (!estado.data) {
     mostrarToast('Escolha uma data no calendário.', 'erro');
@@ -496,7 +537,7 @@ btnAdicionar.addEventListener('click', async () => {
 
   let conflito;
   try {
-    conflito = await verificarConflito(estado.data, hora, qtd);
+    conflito = await verificarConflito(estado.data, hora, qtd, estado.veiculo);
   } catch (erro) {
     console.error(erro);
     mostrarToast('Erro ao verificar os horários.', 'erro');
@@ -515,7 +556,7 @@ btnAdicionar.addEventListener('click', async () => {
   atualizarResumo();
 });
 
-/* LISTA DE DIAS ESCOLHIDOS */
+/* ========== LISTA DE DIAS ESCOLHIDOS ========== */
 function renderLista() {
   listaEl.innerHTML = '';
   listaBox.hidden = estado.dias.length === 0;
@@ -544,7 +585,7 @@ function renderLista() {
   });
 }
 
-/* RESUMO (contador, quantidade, dica e botão salvar) */
+/* ========== RESUMO (contador, quantidade, dica e botão salvar) ========== */
 function atualizarResumo() {
   const feitas = aulasEscolhidas();
   const total = estado.quantidade;
@@ -561,7 +602,7 @@ function atualizarResumo() {
   atualizarDica();
 }
 
-/* SALVAR */
+/* ========== SALVAR ========== */
 btnSalvar.addEventListener('click', async () => {
   const novas = [];
 
@@ -585,7 +626,7 @@ btnSalvar.addEventListener('click', async () => {
     await criarAulas(novas);
   } catch (erro) {
     if (erroDeConflito(erro)) {
-      mostrarToast('Este aluno já tem aula em algum desses horários. Revise as aulas.', 'erro');
+      mostrarToast('Algum horário acabou de ser ocupado (aluno ou veículo). Revise as aulas.', 'erro');
     } else {
       console.error(erro);
       mostrarToast('Não foi possível salvar as aulas.', 'erro');
@@ -601,7 +642,9 @@ btnSalvar.addEventListener('click', async () => {
   mostrarToast(`${textoAulas(quantidade)} ${quantidade === 1 ? 'marcada' : 'marcadas'} com sucesso!`);
 });
 
-/* EDITAR AULAS */
+/* ==========================================================
+   EDITAR AULAS
+   ========================================================== */
 const modalEditar = document.getElementById('modalEditar');
 const editarNome = document.getElementById('editarNome');
 const editarContador = document.getElementById('editarContador');
@@ -617,7 +660,7 @@ const estadoEdicao = {
 const ICONE_LAPIS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`;
 const ICONE_LIXEIRA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>`;
 
-/* dados */
+/* ----- dados ----- */
 async function aulasDoAluno() {
   return buscarAulas({ alunoId: estadoEdicao.aluno.id });
 }
@@ -636,7 +679,7 @@ function aulaJaPassou(aula) {
   return false;
 }
 
-/* abrir e fechar */
+/* ----- abrir e fechar ----- */
 async function abrirEdicao(aluno) {
   estadoEdicao.aluno = aluno;
   estadoEdicao.editandoId = null;
@@ -664,7 +707,7 @@ document.addEventListener('keydown', (evento) => {
   if (evento.key === 'Escape' && !modalEditar.hidden) fecharEdicao();
 });
 
-/* desenhar a lista */
+/* ----- desenhar a lista ----- */
 async function renderEdicao() {
   let aulas;
   try {
@@ -729,7 +772,7 @@ async function renderEdicao() {
   });
 }
 
-/* formulário de reagendamento */
+/* ----- formulário de reagendamento ----- */
 function opcoesHora(selecionada) {
   let html = '';
   for (let h = ABERTURA / 60; h < FECHAMENTO / 60; h++) {
@@ -808,7 +851,7 @@ function criarFormulario(aula) {
   return form;
 }
 
-/* salvar reagendamento */
+/* ----- salvar reagendamento ----- */
 async function salvarEdicao(aula, data, hora, veiculo) {
   if (!data) {
     mostrarToast('Escolha uma data.', 'erro');
@@ -842,10 +885,16 @@ async function salvarEdicao(aula, data, hora, veiculo) {
       return;
     }
 
+    const ocupado = await veiculoOcupado(data, inicio, fim, veiculo, aula.id);
+    if (ocupado) {
+      mostrarToast(ocupado, 'erro');
+      return;
+    }
+
     await atualizarAula(aula.id, { data, hora, fim: paraHora(fim), veiculo });
   } catch (erro) {
     if (erroDeConflito(erro)) {
-      mostrarToast('Este aluno já tem aula nesse horário.', 'erro');
+      mostrarToast('Esse horário acabou de ser ocupado (aluno ou veículo).', 'erro');
     } else {
       console.error(erro);
       mostrarToast('Não foi possível reagendar a aula.', 'erro');
@@ -858,7 +907,7 @@ async function salvarEdicao(aula, data, hora, veiculo) {
   mostrarToast('Aula atualizada com sucesso!');
 }
 
-/* excluir */
+/* ----- excluir ----- */
 async function excluirAula(aula) {
   if (!confirm(`Excluir a aula de ${dataBR(aula.data)} às ${aula.hora}?`)) return;
 
@@ -875,7 +924,9 @@ async function excluirAula(aula) {
   mostrarToast('Aula excluída.');
 }
 
-/* IMPRESSÃO (marcar e editar) */
+/* ==========================================================
+   IMPRESSÃO (marcar e editar)
+   ========================================================== */
 // blocos: [{ data, hora, fim, qtd, veiculo }]
 function preencherFolha(aluno, blocos) {
   const hoje = new Date();
@@ -972,7 +1023,9 @@ document.getElementById('imprimirEdicao').addEventListener('click', () => {
   window.print();
 });
 
-/* WHATSAPP */
+/* ==========================================================
+   WHATSAPP
+   ========================================================== */
 function telefoneWhatsApp(telefone) {
   const numeros = telefone.replace(/\D/g, '');
   if (numeros.length !== 10 && numeros.length !== 11) return null;
