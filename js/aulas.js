@@ -45,13 +45,10 @@ const ICONE_EDITAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 const VEICULOS = {
   A: ['Moto'],
   B: ['Carro'],
-  'A/B': ['Moto', 'Carro'],
-  C: ['Caminhão'],
-  D: ['Ônibus'],
-  E: ['Carreta'],
+  'A/B': ['Moto', 'Carro']
 };
 
-const LETRA_VEICULO = { Moto: 'A', Carro: 'B', 'Caminhão': 'C', 'Ônibus': 'D', Carreta: 'E' };
+const LETRA_VEICULO = { Moto: 'A', Carro: 'B' };
 
 function veiculosDoAluno(aluno) {
   return VEICULOS[aluno.categoria] || [];
